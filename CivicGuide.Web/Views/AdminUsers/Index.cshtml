@@ -1,0 +1,61 @@
+@model IReadOnlyList<AppUser>
+
+@{
+    ViewData["Title"] = "Gestion des utilisateurs";
+    var roles = (IReadOnlyList<string>)ViewBag.Roles;
+}
+
+<section class="container section-block">
+    <div class="section-heading">
+        <p class="eyebrow">Administration</p>
+        <h1>Gestion des utilisateurs</h1>
+        <p>Attribuez les roles qui ouvrent les espaces citoyen, agent et administrateur.</p>
+    </div>
+
+    @if (TempData["UserAdminMessage"] is string message)
+    {
+        <div class="alert alert-info fw-bold">@message</div>
+    }
+
+    <div class="admin-table-shell">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Commune</th>
+                    <th>Creation</th>
+                    <th>Role</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@user.FullName</strong>
+                            <span>@user.Email</span>
+                        </td>
+                        <td>@(user.Commune ?? "Non renseignee")</td>
+                        <td>@user.CreatedAt.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <span class="role-badge">@user.Role</span>
+                        </td>
+                        <td class="text-end">
+                            <form class="role-form" asp-action="UpdateRole" method="post">
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <select class="form-select form-select-sm" name="role" aria-label="Role de @user.FullName">
+                                    @foreach (var role in roles)
+                                    {
+                                        <option value="@role" selected="@(user.Role == role)">@role</option>
+                                    }
+                                </select>
+                                <button class="btn btn-primary btn-sm" type="submit">Enregistrer</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

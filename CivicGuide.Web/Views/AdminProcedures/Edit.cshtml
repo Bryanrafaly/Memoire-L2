@@ -1,0 +1,123 @@
+@model ProcedureEditViewModel
+
+@{
+    var isCreate = Model.Id is null;
+    ViewData["Title"] = isCreate ? "Nouvelle demarche" : "Modifier la demarche";
+}
+
+<section class="container section-block">
+    <div class="section-heading">
+        <p class="eyebrow">Backoffice</p>
+        <h1>@ViewData["Title"]</h1>
+        <p>Structure conseillee : une ligne par etape ou document, avec le separateur | pour titre et description.</p>
+    </div>
+
+    <form class="admin-form" asp-action="@(isCreate ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <section class="panel form-panel">
+            <h2>Informations principales</h2>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label asp-for="Title">Titre</label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="form-field">
+                    <label asp-for="Slug">Slug</label>
+                    <input asp-for="Slug" class="form-control" placeholder="ex: acte-de-naissance" />
+                    <span asp-validation-for="Slug" class="text-danger"></span>
+                </div>
+                <div class="form-field">
+                    <label asp-for="Category">Categorie</label>
+                    <select asp-for="Category" class="form-select" asp-items="Html.GetEnumSelectList<ProcedureCategory>()"></select>
+                </div>
+                <div class="form-field">
+                    <label asp-for="Status">Statut</label>
+                    <select asp-for="Status" class="form-select">
+                        <option>Publie</option>
+                        <option>En revision</option>
+                        <option>Archive</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="Summary">Resume</label>
+                <textarea asp-for="Summary" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Summary" class="text-danger"></span>
+            </div>
+        </section>
+
+        <section class="panel form-panel">
+            <h2>Details administratifs</h2>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label asp-for="Audience">Public cible</label>
+                    <input asp-for="Audience" class="form-control" />
+                </div>
+                <div class="form-field">
+                    <label asp-for="Eligibility">Conditions</label>
+                    <input asp-for="Eligibility" class="form-control" />
+                </div>
+                <div class="form-field">
+                    <label asp-for="ProcessingTime">Delai</label>
+                    <input asp-for="ProcessingTime" class="form-control" />
+                </div>
+                <div class="form-field">
+                    <label asp-for="Cost">Cout</label>
+                    <input asp-for="Cost" class="form-control" />
+                </div>
+                <div class="form-field">
+                    <label asp-for="DepositLocation">Lieu de depot</label>
+                    <input asp-for="DepositLocation" class="form-control" />
+                </div>
+                <div class="form-field">
+                    <label asp-for="LanguageLevel">Niveau de langage</label>
+                    <input asp-for="LanguageLevel" class="form-control" />
+                </div>
+            </div>
+        </section>
+
+        <section class="panel form-panel">
+            <h2>Contenu guide</h2>
+            <div class="form-field">
+                <label asp-for="TagsText">Mots-cles</label>
+                <input asp-for="TagsText" class="form-control" placeholder="naissance, commune, copie" />
+            </div>
+            <div class="form-field">
+                <label asp-for="StepsText">Etapes</label>
+                <textarea asp-for="StepsText" class="form-control" rows="7" placeholder="Verifier le type de demande | Description de l'action"></textarea>
+            </div>
+            <div class="form-field">
+                <label asp-for="DocumentsText">Documents requis</label>
+                <textarea asp-for="DocumentsText" class="form-control" rows="6" placeholder="Acte de naissance | Copie recente | obligatoire"></textarea>
+            </div>
+        </section>
+
+        <section class="panel form-panel">
+            <h2>Services competents</h2>
+            <div class="office-choice-grid">
+                @foreach (var office in Model.AvailableOffices)
+                {
+                    <label class="office-choice">
+                        <input type="checkbox" name="OfficeIds" value="@office.Id" checked="@Model.OfficeIds.Contains(office.Id)" />
+                        <span>
+                            <strong>@office.Name</strong>
+                            <small>@office.Address, @office.City</small>
+                        </span>
+                    </label>
+                }
+            </div>
+        </section>
+
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

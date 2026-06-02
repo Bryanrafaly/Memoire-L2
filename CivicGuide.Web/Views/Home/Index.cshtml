@@ -1,0 +1,135 @@
+@model HomeViewModel
+
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div>
+            <p class="eyebrow">Education civique et orientation administrative</p>
+            <h1>Comprendre les demarches publiques, et savoir ou aller.</h1>
+            <p class="hero-copy">
+                FaniloGov centralise les procedures, les pieces a fournir, les couts, les delais et les services competents pour accompagner les citoyens pas a pas.
+            </p>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="hero-actions">
+                    <a class="btn btn-light btn-lg" asp-controller="Procedures" asp-action="Index">Explorer les guides</a>
+                    <a class="ghost-link" asp-controller="Services" asp-action="Index">Voir les services publics</a>
+                </div>
+                <form class="search-panel" asp-controller="Procedures" asp-action="Index" method="get">
+                    <input class="form-control form-control-lg" type="search" name="q" placeholder="Ex: acte de naissance, CIN, residence" aria-label="Rechercher une demarche" />
+                    <button class="btn btn-primary btn-lg" type="submit">Chercher</button>
+                </form>
+                <div class="hero-tags" aria-label="Categories populaires">
+                    <span>Etat civil</span>
+                    <span>Identite</span>
+                    <span>Residence</span>
+                </div>
+            }
+            else
+            {
+                <div class="hero-actions">
+                    <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Login">Se connecter</a>
+                    <a class="ghost-link" asp-controller="Account" asp-action="Register">Creer un compte</a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <section class="container section-block">
+        <div class="metric-strip">
+            <div>
+                <strong>@Model.ProcedureCount</strong>
+                <span>demarches guidees</span>
+            </div>
+            <div>
+                <strong>@Model.OfficeCount</strong>
+                <span>services references</span>
+            </div>
+            <div>
+                <strong>API</strong>
+                <span>pret pour mobile</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-block">
+        <div class="section-heading">
+            <p class="eyebrow">Acces rapide</p>
+            <h2>Demarches les plus consultees</h2>
+        </div>
+        <div class="procedure-grid">
+            @foreach (var procedure in Model.FeaturedProcedures)
+            {
+                <article class="procedure-card procedure-card-modern category-@procedure.Category.ToString().ToLowerInvariant()">
+                    <div class="procedure-card-top">
+                        <span class="category-mark">@procedure.Category.ToString()[0]</span>
+                        <span class="pill">@procedure.Category</span>
+                    </div>
+                    <h3>@procedure.Title</h3>
+                    <p>@procedure.Summary</p>
+                    <dl class="procedure-meta">
+                        <div class="meta-chip">
+                            <dt>Delai</dt>
+                            <dd>@procedure.ProcessingTime</dd>
+                        </div>
+                        <div class="meta-chip">
+                            <dt>Cout</dt>
+                            <dd>@procedure.Cost</dd>
+                        </div>
+                    </dl>
+                    <div class="procedure-card-footer">
+                        <div class="tag-row">
+                            @foreach (var tag in procedure.Tags.Take(3))
+                            {
+                                <span>@tag</span>
+                            }
+                        </div>
+                        <a class="procedure-link stretched-link" asp-controller="Procedures" asp-action="Details" asp-route-slug="@procedure.Slug">Consulter</a>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="section-band">
+        <div class="container split-layout">
+            <div>
+                <p class="eyebrow">Orientation citoyenne</p>
+                <h2>Un parcours pense pour reduire les erreurs de dossier.</h2>
+                <p>
+                    Chaque fiche explique les conditions, les documents obligatoires, les etapes de depot et les lieux competents avec un langage simple.
+                </p>
+            </div>
+            <div class="feature-list">
+                <div>Recherche par mot-cle et categorie</div>
+                <div>Guides etapes par etapes</div>
+                <div>Localisation des bureaux administratifs</div>
+                <div>Notifications de changements publics</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-block">
+        <div class="section-heading">
+            <p class="eyebrow">Mises a jour</p>
+            <h2>Informations administratives recentes</h2>
+        </div>
+        <div class="updates-list">
+            @foreach (var update in Model.Updates)
+            {
+                <article>
+                    <span>@update.Type</span>
+                    <h3>@update.Title</h3>
+                    <p>@update.Message</p>
+                    <time datetime="@update.PublishedAt.ToString("yyyy-MM-dd")">@update.PublishedAt.ToString("dd/MM/yyyy")</time>
+                </article>
+            }
+        </div>
+    </section>
+}

@@ -1,0 +1,97 @@
+@model ProcedureSearchViewModel
+
+@{
+    ViewData["Title"] = "Demarches";
+}
+
+<section class="container section-block">
+    <div class="section-heading">
+        <p class="eyebrow">Guide numerique</p>
+        <h1>Rechercher une demarche administrative</h1>
+        <p>Filtrez par mot-cle, categorie, commune, cout ou tri pour trouver rapidement les pieces, etapes, couts et lieux de depot.</p>
+    </div>
+
+    <form class="filter-bar" method="get">
+        <div class="autocomplete-field">
+            <input class="form-control" type="search" name="q" value="@Model.Query" placeholder="Mot-cle, document ou service" autocomplete="off" data-autocomplete-url="@Url.Action("Suggest", "Procedures")" aria-expanded="false" aria-controls="procedure-suggestions" />
+            <div class="autocomplete-list" id="procedure-suggestions" role="listbox"></div>
+        </div>
+        <select class="form-select" name="category">
+            <option value="">Toutes les categories</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category" selected="@(Model.Category == category)">@category</option>
+            }
+        </select>
+        <select class="form-select" name="commune">
+            <option value="">Toutes les communes</option>
+            @foreach (var commune in Model.Communes)
+            {
+                <option value="@commune" selected="@(Model.Commune == commune)">@commune</option>
+            }
+        </select>
+        <select class="form-select" name="cost">
+            <option value="All" selected="@(Model.Cost == ProcedureCostFilter.All)">Tous les couts</option>
+            <option value="Free" selected="@(Model.Cost == ProcedureCostFilter.Free)">Gratuit</option>
+            <option value="Paid" selected="@(Model.Cost == ProcedureCostFilter.Paid)">Payant</option>
+        </select>
+        <select class="form-select" name="sort">
+            <option value="Popularity" selected="@(Model.Sort == ProcedureSearchSort.Popularity)">Popularite</option>
+            <option value="Relevance" selected="@(Model.Sort == ProcedureSearchSort.Relevance)">Pertinence</option>
+            <option value="UpdatedAt" selected="@(Model.Sort == ProcedureSearchSort.UpdatedAt)">Plus recentes</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Filtrer</button>
+    </form>
+
+    <div class="results-heading">
+        <div>
+            <span>@Model.Procedures.Count demarche@(Model.Procedures.Count > 1 ? "s" : "") trouvee@(Model.Procedures.Count > 1 ? "s" : "")</span>
+            <strong>@(string.IsNullOrWhiteSpace(Model.Query) ? "Catalogue administratif" : $"Recherche: {Model.Query}")</strong>
+        </div>
+    </div>
+
+    <div class="procedure-grid procedure-grid-modern">
+        @foreach (var procedure in Model.Procedures)
+        {
+            <article class="procedure-card procedure-card-modern category-@procedure.Category.ToString().ToLowerInvariant()">
+                <div class="procedure-card-top">
+                    <span class="category-mark">@procedure.Category.ToString()[0]</span>
+                    <span class="pill">@procedure.Category</span>
+                </div>
+                <h2>@procedure.Title</h2>
+                <p>@procedure.Summary</p>
+                <dl class="procedure-meta">
+                    <div class="meta-chip">
+                        <dt>Niveau</dt>
+                        <dd>@procedure.LanguageLevel</dd>
+                    </div>
+                    <div class="meta-chip">
+                        <dt>Delai</dt>
+                        <dd>@procedure.ProcessingTime</dd>
+                    </div>
+                    <div class="meta-chip meta-chip-wide">
+                        <dt>Depot</dt>
+                        <dd>@procedure.DepositLocation</dd>
+                    </div>
+                </dl>
+                <div class="procedure-card-footer">
+                    <div class="tag-row">
+                        @foreach (var tag in procedure.Tags.Take(3))
+                        {
+                            <span>@tag</span>
+                        }
+                    </div>
+                    <a class="procedure-link stretched-link" asp-action="Details" asp-route-slug="@procedure.Slug">Consulter</a>
+                </div>
+            </article>
+        }
+    </div>
+
+    @if (!Model.Procedures.Any())
+    {
+        <div class="empty-state">
+            <h2>Aucune demarche trouvee</h2>
+            <p>Essayez un autre mot-cle ou retirez le filtre de categorie.</p>
+        </div>
+    }
+</section>

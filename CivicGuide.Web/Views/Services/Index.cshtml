@@ -1,0 +1,38 @@
+@model IReadOnlyList<PublicServiceOffice>
+
+@{
+    ViewData["Title"] = "Services publics";
+}
+
+<section class="container section-block">
+    <div class="section-heading">
+        <p class="eyebrow">Localisation</p>
+        <h1>Services publics references</h1>
+        <p>Liste de bureaux administratifs avec contacts, horaires et coordonnees pour une future carte interactive.</p>
+    </div>
+
+    <div class="office-grid">
+        @foreach (var office in Model)
+        {
+            <article class="office-card">
+                <span class="pill">@office.Type</span>
+                <h2>@office.Name</h2>
+                <p>@office.Address, @office.City</p>
+                <dl>
+                    <div>
+                        <dt>Horaires</dt>
+                        <dd>@office.OpeningHours</dd>
+                    </div>
+                    <div>
+                        <dt>Contact</dt>
+                        <dd>@office.Phone</dd>
+                    </div>
+                    <div>
+                        <dt>Coordonnees</dt>
+                        <dd>@office.Latitude, @office.Longitude</dd>
+                    </div>
+                </dl>
+            </article>
+        }
+    </div>
+</section>

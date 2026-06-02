@@ -1,0 +1,50 @@
+@model IReadOnlyList<AdministrativeProcedure>
+
+@{
+    ViewData["Title"] = "Gestion des demarches";
+}
+
+<section class="container section-block">
+    <div class="section-heading action-heading">
+        <div>
+            <p class="eyebrow">Backoffice</p>
+            <h1>Gestion des demarches</h1>
+            <p>Ajoutez et mettez a jour les fiches consultees par les citoyens.</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create">Nouvelle demarche</a>
+    </div>
+
+    <div class="admin-table-shell">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Categorie</th>
+                    <th>Statut</th>
+                    <th>Mise a jour</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var procedure in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@procedure.Title</strong>
+                            <span>@procedure.Slug</span>
+                        </td>
+                        <td>@procedure.Category</td>
+                        <td><span class="pill">Publie</span></td>
+                        <td>@procedure.UpdatedAt.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@procedure.Id">Modifier</a>
+                            <form class="d-inline" asp-action="Delete" asp-route-id="@procedure.Id" method="post">
+                                <button class="btn btn-outline-danger btn-sm" type="submit">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

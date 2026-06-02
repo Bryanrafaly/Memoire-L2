@@ -1,0 +1,203 @@
+@using System.Text.Json
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Tableau de bord";
+    var chartOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    var activityLabels = Model.DailyActivity.Select(point => point.Date.ToString("dd/MM")).ToList();
+    var activityViews = Model.DailyActivity.Select(point => point.Views).ToList();
+    var activitySearches = Model.DailyActivity.Select(point => point.Searches).ToList();
+    var categoryLabels = Model.ProceduresByCategory.Keys.Select(category => category.ToString()).ToList();
+    var categoryValues = Model.ProceduresByCategory.Values.ToList();
+}
+
+<section class="container section-block">
+    <div class="section-heading">
+        <p class="eyebrow">Supervision</p>
+        <h1>Tableau de bord analytique</h1>
+        <p>Vue de demonstration pour administrateurs et agents publics.</p>
+    </div>
+
+    <div class="metric-strip">
+        <div>
+            <strong>@Model.ProcedureCount</strong>
+            <span>demarches</span>
+        </div>
+        <div>
+            <strong>@Model.TotalViews</strong>
+            <span>consultations</span>
+        </div>
+        <div>
+            <strong>@Model.OfficeCount</strong>
+            <span>bureaux</span>
+        </div>
+        <div>
+            <strong>@Model.UpdateCount</strong>
+            <span>alertes</span>
+        </div>
+    </div>
+
+    <div class="analytics-grid">
+        <section class="panel chart-panel">
+            <div class="panel-heading-inline">
+                <h2>Evolution sur 30 jours</h2>
+                <span class="data-badge">30 jours</span>
+            </div>
+            <div class="chart-shell">
+                <canvas id="activityChart" aria-label="Evolution des consultations et recherches sur 30 jours"></canvas>
+            </div>
+        </section>
+        <section class="panel chart-panel">
+            <div class="panel-heading-inline">
+                <h2>Repartition par categorie</h2>
+                <span class="data-badge">@Model.ProcedureCount fiches</span>
+            </div>
+            <div class="chart-shell chart-shell-compact">
+                <canvas id="categoryChart" aria-label="Repartition des demarches par categorie"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <div class="dashboard-grid">
+        <section class="panel">
+            <h2>Demarches les plus consultees</h2>
+            <div class="popular-procedure-list">
+                @for (var index = 0; index < Model.MostViewedProcedures.Count; index++)
+                {
+                    var procedure = Model.MostViewedProcedures[index];
+                    <article class="popular-procedure-card category-@procedure.Category.ToString().ToLowerInvariant()">
+                        <div class="popular-rank">@(index + 1)</div>
+                        <div>
+                            <span class="pill">@procedure.Category</span>
+                            <h3>@procedure.Title</h3>
+                            <p>@procedure.Summary</p>
+                            <div class="popular-card-footer">
+                                <strong>@procedure.Views consultations</strong>
+                                <a asp-controller="Procedures" asp-action="Details" asp-route-slug="@procedure.Slug">Voir</a>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Categories</h2>
+            @foreach (var item in Model.ProceduresByCategory)
+            {
+                <div class="rank-row">
+                    <span>@item.Key</span>
+                    <strong>@item.Value</strong>
+                </div>
+            }
+        </section>
+        <section class="panel">
+            <h2>Zones a forte demande</h2>
+            @foreach (var zone in Model.HighDemandZones)
+            {
+                <div class="rank-row">
+                    <span>@zone</span>
+                    <strong>Priorite</strong>
+                </div>
+            }
+        </section>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (() => {
+            const activityLabels = @Html.Raw(JsonSerializer.Serialize(activityLabels, chartOptions));
+            const activityViews = @Html.Raw(JsonSerializer.Serialize(activityViews, chartOptions));
+            const activitySearches = @Html.Raw(JsonSerializer.Serialize(activitySearches, chartOptions));
+            const categoryLabels = @Html.Raw(JsonSerializer.Serialize(categoryLabels, chartOptions));
+            const categoryValues = @Html.Raw(JsonSerializer.Serialize(categoryValues, chartOptions));
+            const gridColor = "rgba(31, 41, 55, 0.08)";
+            const textColor = "#475569";
+
+            const activityCanvas = document.getElementById("activityChart");
+            const categoryCanvas = document.getElementById("categoryChart");
+
+            if (!activityCanvas || !categoryCanvas || !window.Chart) {
+                return;
+            }
+
+            new Chart(activityCanvas, {
+                type: "line",
+                data: {
+                    labels: activityLabels,
+                    datasets: [
+                        {
+                            label: "Consultations",
+                            data: activityViews,
+                            borderColor: "#0f766e",
+                            backgroundColor: "rgba(15, 118, 110, 0.14)",
+                            fill: true,
+                            tension: 0.38,
+                            pointRadius: 2,
+                            pointHoverRadius: 5
+                        },
+                        {
+                            label: "Recherches",
+                            data: activitySearches,
+                            borderColor: "#2563eb",
+                            backgroundColor: "rgba(37, 99, 235, 0.1)",
+                            fill: true,
+                            tension: 0.38,
+                            pointRadius: 2,
+                            pointHoverRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor, boxWidth: 12, usePointStyle: true }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textColor, maxTicksLimit: 8 }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: gridColor },
+                            ticks: { color: textColor, precision: 0 }
+                        }
+                    }
+                }
+            });
+
+            new Chart(categoryCanvas, {
+                type: "doughnut",
+                data: {
+                    labels: categoryLabels,
+                    datasets: [
+                        {
+                            data: categoryValues,
+                            backgroundColor: ["#0f766e", "#2563eb", "#f59e0b", "#db2777", "#7c3aed", "#64748b"],
+                            borderColor: "#ffffff",
+                            borderWidth: 3,
+                            hoverOffset: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "62%",
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: { color: textColor, boxWidth: 12, usePointStyle: true }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

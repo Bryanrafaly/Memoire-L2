@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CivicGuide.API/CivicGuide.API.csproj" />
+  <Project Path="CivicGuide.Data/CivicGuide.Data.csproj" />
+  <Project Path="CivicGuide.Web/CivicGuide.Web.csproj" />
+</Solution>

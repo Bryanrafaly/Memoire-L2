@@ -1,0 +1,77 @@
+@model ProcedureDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Procedure.Title;
+}
+
+<section class="procedure-header">
+    <div class="container">
+        <a class="back-link" asp-action="Index">Retour aux demarches</a>
+        <span class="pill">@Model.Procedure.Category</span>
+        <h1>@Model.Procedure.Title</h1>
+        <p>@Model.Procedure.Summary</p>
+        <div class="info-row">
+            <span>Delai: @Model.Procedure.ProcessingTime</span>
+            <span>Cout: @Model.Procedure.Cost</span>
+            <span>Mise a jour: @Model.Procedure.UpdatedAt.ToString("dd/MM/yyyy")</span>
+        </div>
+    </div>
+</section>
+
+<section class="container section-block details-grid">
+    <div>
+        <section class="panel">
+            <h2>Conditions d'eligibilite</h2>
+            <p>@Model.Procedure.Eligibility</p>
+            <p><strong>Public cible:</strong> @Model.Procedure.Audience</p>
+        </section>
+
+        <section class="panel">
+            <h2>Etapes de la procedure</h2>
+            <ol class="step-list">
+                @foreach (var step in Model.Procedure.Steps)
+                {
+                    <li>
+                        <span>@step.Order</span>
+                        <div>
+                            <h3>@step.Title</h3>
+                            <p>@step.Description</p>
+                        </div>
+                    </li>
+                }
+            </ol>
+        </section>
+    </div>
+
+    <aside class="side-stack">
+        <section class="panel">
+            <h2>Pieces a fournir</h2>
+            <ul class="document-list">
+                @foreach (var document in Model.Procedure.Documents)
+                {
+                    <li>
+                        <strong>@document.Name</strong>
+                        <span>@document.Details</span>
+                        @if (!document.IsMandatory)
+                        {
+                            <em>Optionnel</em>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section class="panel">
+            <h2>Services competents</h2>
+            @foreach (var office in Model.Offices)
+            {
+                <address class="office-card">
+                    <strong>@office.Name</strong>
+                    <span>@office.Address, @office.City</span>
+                    <span>@office.OpeningHours</span>
+                    <a href="tel:@office.Phone">@office.Phone</a>
+                </address>
+            }
+        </section>
+    </aside>
+</section>

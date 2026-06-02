@@ -1,0 +1,6 @@
+@CivicGuide.API_HostAddress = http://localhost:5224
+
+GET {{CivicGuide.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

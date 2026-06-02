@@ -1,0 +1,43 @@
+# Build
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# VS Code
+.vscode/
+
+# Packages NuGet
+*.nupkg
+packages/
+
+# Logs
+*.log
+logs/
+
+# Secrets et config locaux
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# Base de donnees locale
+*.db
+*.db-shm
+*.db-wal
+*.mdf
+*.ldf
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Publish
+publish/
